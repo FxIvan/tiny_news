@@ -165,6 +165,7 @@ export const createNote = async (payload) => {
     homeSlot,
     publishedAt: payload.publishedAt || nowIso(),
     createdAt: nowIso(),
+    updatedAt: nowIso(),
   };
   const nextNotes = await clearHomeSlot(notes, homeSlot, note.id);
   if (useFirestore) {
@@ -197,6 +198,7 @@ export const updateNote = async (id, payload) => {
     showDeckOnHome: payload.showDeckOnHome != null ? Boolean(payload.showDeckOnHome) : Boolean(current.showDeckOnHome),
     homeSlot,
     publishedAt: payload.publishedAt || current.publishedAt,
+    updatedAt: nowIso(),
   };
   const nextNotes = await clearHomeSlot(notes, homeSlot, id);
   if (useFirestore) {

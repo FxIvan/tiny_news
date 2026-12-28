@@ -1,7 +1,20 @@
 import cors from 'cors';
 import express from 'express';
+import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import {
+  buildAdminSeo,
+  buildArticleSeo,
+  buildHomeSeo,
+  buildNewsSitemap,
+  buildNotFoundSeo,
+  buildRobots,
+  buildRss,
+  buildSitemap,
+  getBaseUrl,
+  injectSeo,
+} from './seo.js';
 import {
   createNote,
   deleteNote,
@@ -22,6 +35,7 @@ const PORT = Number(process.env.PORT || 3001);
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'tinynews';
 const FRONTEND_DIST = process.env.FRONTEND_DIST || path.join(__dirname, '../frontend/dist');
 
+app.set('trust proxy', 1);
 app.use(cors());
 app.use(express.json({ limit: '1mb' }));
 
@@ -154,15 +168,71 @@ app.delete('/api/notes/:id', requireAdmin, async (req, res) => {
   }
 });
 
-app.use(express.static(FRONTEND_DIST));
-app.get('*', (req, res, next) => {
+app.get('/robots.txt', (req, res) => {
+  res.type('text/plain').send(buildRobots(getBaseUrl(req)));
+});
+
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const notes = await listNotes({ status: 'published' });
+    res.type('application/xml').send(buildSitemap(getBaseUrl(req), notes));
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('No se pudo generar el sitemap');
+  }
+});
+
+app.get('/news-sitemap.xml', async (req, res) => {
+  try {
+    const notes = await listNotes({ status: 'published' });
+    res.type('application/xml').send(buildNewsSitemap(getBaseUrl(req), notes));
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('No se pudo generar el sitemap de noticias');
+  }
+});
+
+app.get('/rss.xml', async (req, res) => {
+  try {
+    const notes = await listNotes({ status: 'published' });
+    res.type('application/rss+xml').send(buildRss(getBaseUrl(req), notes));
+  } catch (err) {
+    console.log(err);
+    res.status(500).send('No se pudo generar el RSS');
+  }
+});
+
+app.use(express.static(FRONTEND_DIST, { index: false }));
+app.get('*', async (req, res, next) => {
   if (req.path.startsWith('/api')) {
     next();
     return;
   }
-  res.sendFile(path.join(FRONTEND_DIST, 'index.html'), (err) => {
-    if (err) next();
-  });
+  try {
+    const html = await fs.readFile(path.join(FRONTEND_DIST, 'index.html'), 'utf8');
+    const baseUrl = getBaseUrl(req);
+    const noteMatch = req.path.match(/^\/nota\/([^/]+)\/?$/);
+    if (req.path === '/admin' || req.path.startsWith('/admin/')) {
+      res.type('html').send(injectSeo(html, buildAdminSeo(baseUrl)));
+      return;
+    }
+    if (noteMatch) {
+      const note = await getNoteBySlug(decodeURIComponent(noteMatch[1]));
+      if (!note || note.status !== 'published') {
+        res.status(404).type('html').send(injectSeo(html, buildNotFoundSeo(baseUrl)));
+        return;
+      }
+      res.type('html').send(injectSeo(html, buildArticleSeo(baseUrl, note)));
+      return;
+    }
+    const notes = await listNotes({ status: 'published' });
+    res.type('html').send(injectSeo(html, buildHomeSeo(baseUrl, notes)));
+  } catch (err) {
+    console.log(err);
+    res.sendFile(path.join(FRONTEND_DIST, 'index.html'), (sendErr) => {
+      if (sendErr) next();
+    });
+  }
 });
 
 const start = async () => {

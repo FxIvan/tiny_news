@@ -7,6 +7,10 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/api': 'http://localhost:3001',
+      '/robots.txt': 'http://localhost:3001',
+      '/sitemap.xml': 'http://localhost:3001',
+      '/news-sitemap.xml': 'http://localhost:3001',
+      '/rss.xml': 'http://localhost:3001',
     },
   },
 });

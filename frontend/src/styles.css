@@ -34,6 +34,18 @@ a {
   min-height: 100vh;
 }
 
+.sr-only {
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
 .masthead-navbar {
   background-color: var(--white-100);
   left: 0;
@@ -226,6 +238,14 @@ a {
   font-size: 18px;
   font-weight: 300;
   line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+.article-date {
+  color: var(--gray-80);
+  display: block;
+  font-size: 13px;
+  font-weight: 300;
   margin: 0 0 12px;
 }
 

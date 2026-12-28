@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
+import Seo from '../components/Seo.jsx';
 import { fetchAds, fetchEvent, fetchNotes, removeNote, saveAds, saveEvent, saveNote } from '../api.js';
 import { TOKEN_KEY } from '../constants.js';
+import { SITE_DESCRIPTION, getBaseUrl } from '../seo.js';
 
 const CLASS_LAYOUT = 'new-centered-layout';
 const CLASS_BODY = 'new-centered-body';
@@ -549,6 +551,12 @@ const Admin = () => {
 
   return (
     <main className={CLASS_LAYOUT}>
+      <Seo
+        title="Admin TINYNEWS"
+        description={SITE_DESCRIPTION}
+        url={`${getBaseUrl()}/admin`}
+        noindex
+      />
       <div className={CLASS_BODY}>{getView()}</div>
     </main>
   );

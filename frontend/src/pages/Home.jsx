@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import EventBanner from '../components/EventBanner.jsx';
 import PageLayout from '../components/PageLayout.jsx';
+import Seo from '../components/Seo.jsx';
 import StoryCard from '../components/StoryCard.jsx';
 import { fetchNotes } from '../api.js';
+import { LOGO_URL, SITE_NAME } from '../constants.js';
+import { SITE_DESCRIPTION, buildHomeJsonLd, getBaseUrl } from '../seo.js';
 
+const CLASS_SR_ONLY = 'sr-only';
 const CLASS_STATUS = 'status-text';
 const CLASS_ITEM = 'three-elements-chain-item';
 const CLASS_ITEM_BIG = 'three-elements-chain-item three-elements-chain-big-card';
@@ -63,6 +67,20 @@ const Home = () => {
     load();
   }, []);
 
+  const jsonLd = useMemo(() => buildHomeJsonLd(notes), [notes]);
+  const homeUrl = `${getBaseUrl()}/`;
+
+  const getSeo = () => (
+    <Seo
+      title={`${SITE_NAME} | Noticias`}
+      description={SITE_DESCRIPTION}
+      image={LOGO_URL}
+      url={homeUrl}
+      jsonLd={jsonLd}
+      author={SITE_NAME}
+    />
+  );
+
   const getStatus = () => {
     if (loading) return <p className={CLASS_STATUS}>{TEXT_LOADING}</p>;
     if (error) return <p className={CLASS_STATUS}>{error}</p>;
@@ -109,6 +127,8 @@ const Home = () => {
     if (loading || error || !notes.length) {
       return (
         <>
+          {getSeo()}
+          <h1 className={CLASS_SR_ONLY}>{SITE_NAME}</h1>
           <EventBanner />
           {getStatus()}
         </>
@@ -116,6 +136,8 @@ const Home = () => {
     }
     return (
       <>
+        {getSeo()}
+        <h1 className={CLASS_SR_ONLY}>{SITE_NAME}</h1>
         <EventBanner />
         {getThreeChain()}
         {restChains}
