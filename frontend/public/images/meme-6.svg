@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#1f1f1f"/>
+  <rect x="490" y="40" width="300" height="640" rx="24" fill="#ffffff"/>
+  <text x="640" y="340" text-anchor="middle" fill="#1f1f1f" font-family="Roboto, Arial" font-size="28" font-weight="700">MISMO CHISTE</text>
+  <text x="640" y="390" text-anchor="middle" fill="#f68e01" font-family="Roboto, Arial" font-size="22">ahora en 9:16</text>
+</svg>

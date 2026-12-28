@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#fafafa"/>
+  <text x="80" y="300" fill="#1f1f1f" font-family="Roboto, Arial" font-size="52" font-weight="700">PB 11.02s</text>
+  <text x="80" y="380" fill="#f68e01" font-family="Roboto, Arial" font-size="36">abro el mail → viernes</text>
+  <rect x="80" y="430" width="420" height="16" fill="#f68e01"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#1f1f1f"/>
+  <rect x="0" y="0" width="1280" height="16" fill="#f68e01"/>
+  <text x="80" y="340" fill="#ffffff" font-family="Roboto, Arial" font-size="64" font-weight="700">EN VIVO</text>
+  <text x="80" y="420" fill="#f68e01" font-family="Roboto, Arial" font-size="36">noticia seria.exe</text>
+</svg>

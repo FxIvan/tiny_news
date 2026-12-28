@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <rect width="1280" height="720" fill="#202124"/>
+  <rect x="140" y="160" width="1000" height="400" rx="12" fill="#2d2f31"/>
+  <text x="180" y="280" fill="#f68e01" font-family="Roboto, Arial" font-size="32">Slack: En una reunión</text>
+  <text x="180" y="360" fill="#ffffff" font-family="Roboto, Arial" font-size="48" font-weight="700">Twitch: 4 horas</text>
+  <text x="180" y="440" fill="#c2c2c2" font-family="Roboto, Arial" font-size="28">raid incoming</text>
+</svg>

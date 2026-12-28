@@ -1,0 +1,11 @@
+.gcloudignore
+.git
+.gitignore
+node_modules
+**/node_modules
+frontend/dist
+frontend/estructura.html
+backend/data
+.env
+**/.env
+*.log

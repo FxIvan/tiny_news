@@ -1,0 +1,16 @@
+{
+  "name": "tiny-news",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix frontend",
+    "start": "npm run start --prefix backend",
+    "deploy": "gcloud run deploy tinynews --source=. --platform=managed --region=us-central1 --allow-unauthenticated --project=proyecto-laboratorio-467421 --account=almendraivan210814@gmail.com",
+    "url": "gcloud run services describe tinynews --region=us-central1 --project=proyecto-laboratorio-467421 --format=value(status.url)"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
