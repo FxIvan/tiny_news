@@ -123,10 +123,34 @@ const uniqueSlug = (notes, base, ignoreId) => {
   return slug;
 };
 
+const HOME_SLOTS = ['main', 'sideTop', 'sideBottom'];
+
+const normalizeHomeSlot = (value) => {
+  const slot = String(value || '').trim();
+  if (HOME_SLOTS.includes(slot)) return slot;
+  return '';
+};
+
+const clearHomeSlot = async (notes, slot, keepId) => {
+  if (!HOME_SLOTS.includes(slot)) return notes;
+  const nextNotes = [];
+  for (const note of notes) {
+    if (note.id !== keepId && note.homeSlot === slot) {
+      const cleared = { ...note, homeSlot: '' };
+      if (useFirestore) await writeFirestoreNote(cleared);
+      nextNotes.push(cleared);
+    } else {
+      nextNotes.push(note);
+    }
+  }
+  return nextNotes;
+};
+
 export const createNote = async (payload) => {
   const notes = await readAll();
   const title = String(payload.title || '').trim();
   const baseSlug = slugify(payload.slug || title);
+  const homeSlot = normalizeHomeSlot(payload.homeSlot);
   const note = {
     id: `n${Date.now()}`,
     title,
@@ -137,14 +161,17 @@ export const createNote = async (payload) => {
     section: String(payload.section || 'noticias').trim().toLowerCase(),
     author: String(payload.author || 'Redacción Tiny').trim(),
     status: payload.status === 'draft' ? 'draft' : 'published',
+    showDeckOnHome: Boolean(payload.showDeckOnHome),
+    homeSlot,
     publishedAt: payload.publishedAt || nowIso(),
     createdAt: nowIso(),
   };
+  const nextNotes = await clearHomeSlot(notes, homeSlot, note.id);
   if (useFirestore) {
     await writeFirestoreNote(note);
   } else {
-    notes.push(note);
-    await writeLocal(notes);
+    nextNotes.push(note);
+    await writeLocal(nextNotes);
   }
   return note;
 };
@@ -156,6 +183,7 @@ export const updateNote = async (id, payload) => {
   const current = notes[index];
   const title = payload.title != null ? String(payload.title).trim() : current.title;
   const nextSlug = payload.slug || payload.title ? slugify(payload.slug || title) : current.slug;
+  const homeSlot = payload.homeSlot != null ? normalizeHomeSlot(payload.homeSlot) : normalizeHomeSlot(current.homeSlot);
   const updated = {
     ...current,
     title,
@@ -166,13 +194,16 @@ export const updateNote = async (id, payload) => {
     section: payload.section != null ? String(payload.section).trim().toLowerCase() : current.section || 'noticias',
     author: payload.author != null ? String(payload.author).trim() : current.author,
     status: payload.status === 'draft' || payload.status === 'published' ? payload.status : current.status,
+    showDeckOnHome: payload.showDeckOnHome != null ? Boolean(payload.showDeckOnHome) : Boolean(current.showDeckOnHome),
+    homeSlot,
     publishedAt: payload.publishedAt || current.publishedAt,
   };
+  const nextNotes = await clearHomeSlot(notes, homeSlot, id);
   if (useFirestore) {
     await writeFirestoreNote(updated);
   } else {
-    notes[index] = updated;
-    await writeLocal(notes);
+    nextNotes[index] = updated;
+    await writeLocal(nextNotes);
   }
   return updated;
 };

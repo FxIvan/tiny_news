@@ -11,11 +11,35 @@ const CLASS_CHAIN = 'three-elements-chain';
 const CLASS_CHAIN_CTN = 'three-elements-chain-ctn three-elements-chain-left';
 const CLASS_DEFAULT_CTN = 'default-chain-ctn';
 const CLASS_DEFAULT_INNER = 'default-chain-inner-ctn default-chain-3';
-const TOP_COUNT = 3;
+const SLOT_MAIN = 'main';
+const SLOT_SIDE_TOP = 'sideTop';
+const SLOT_SIDE_BOTTOM = 'sideBottom';
 const ROW_SIZE = 3;
 const TEXT_LOADING = 'Cargando notas...';
 const TEXT_EMPTY = 'No hay notas publicadas.';
 const TEXT_ERROR = 'No se pudieron cargar las notas';
+
+const takeSlotNote = (notes, slot, usedIds) => {
+  const assigned = notes.find((note) => note.homeSlot === slot && !usedIds.has(note.id));
+  if (assigned) {
+    usedIds.add(assigned.id);
+    return assigned;
+  }
+  const fallback = notes.find((note) => !usedIds.has(note.id));
+  if (!fallback) return null;
+  usedIds.add(fallback.id);
+  return fallback;
+};
+
+const buildHomeNotes = (notes) => {
+  const usedIds = new Set();
+  const mainNote = takeSlotNote(notes, SLOT_MAIN, usedIds);
+  const sideTopNote = takeSlotNote(notes, SLOT_SIDE_TOP, usedIds);
+  const sideBottomNote = takeSlotNote(notes, SLOT_SIDE_BOTTOM, usedIds);
+  const topNotes = [mainNote, sideTopNote, sideBottomNote].filter(Boolean);
+  const restNotes = notes.filter((note) => !usedIds.has(note.id));
+  return { restNotes, topNotes };
+};
 
 const Home = () => {
   const [notes, setNotes] = useState([]);
@@ -46,15 +70,14 @@ const Home = () => {
     return null;
   };
 
-  const topNotes = notes.slice(0, TOP_COUNT);
-  const restNotes = notes.slice(TOP_COUNT);
+  const { restNotes, topNotes } = buildHomeNotes(notes);
 
   const topItems = topNotes.map((note, index) => {
     const isBig = index === 0;
     const itemClass = isBig ? CLASS_ITEM_BIG : CLASS_ITEM;
     return (
       <div key={note.id} className={itemClass}>
-        <StoryCard note={note} showDeck={isBig} big={isBig} />
+        <StoryCard note={note} big={isBig} />
       </div>
     );
   });

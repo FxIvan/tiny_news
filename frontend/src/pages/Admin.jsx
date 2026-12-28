@@ -15,6 +15,7 @@ const CLASS_ITEM_META = 'admin-item-meta';
 const CLASS_ITEM_ACTIONS = 'admin-item-actions';
 const CLASS_FORM_ACTIONS = 'admin-form-actions';
 const CLASS_FIELD = 'field';
+const CLASS_FIELD_CHECK = 'field field-check';
 const CLASS_INPUT = 'input';
 const CLASS_TEXTAREA = 'input textarea';
 const CLASS_BTN = 'btn';
@@ -36,6 +37,7 @@ const SECTION_NEWS = 'noticias';
 const DEFAULT_AUTHOR = 'Redacción Tiny';
 const INPUT_PASSWORD = 'password';
 const INPUT_BUTTON = 'button';
+const INPUT_CHECKBOX = 'checkbox';
 const INPUT_DATE = 'date';
 const INPUT_SUBMIT = 'submit';
 const BODY_ROWS = '8';
@@ -96,13 +98,27 @@ const FIELD_IMAGE = 'imageUrl';
 const FIELD_BODY = 'body';
 const FIELD_AUTHOR = 'author';
 const FIELD_STATUS = 'status';
+const FIELD_HOME_SLOT = 'homeSlot';
+const FIELD_SHOW_DECK = 'showDeckOnHome';
+const SLOT_AUTO = '';
+const SLOT_MAIN = 'main';
+const SLOT_SIDE_TOP = 'sideTop';
+const SLOT_SIDE_BOTTOM = 'sideBottom';
+const TEXT_HOME_SLOT = 'Posición en portada';
+const TEXT_SHOW_DECK = 'Mostrar bajada en portada';
+const TEXT_SLOT_AUTO = 'Automático';
+const TEXT_SLOT_MAIN = 'Principal';
+const TEXT_SLOT_SIDE_TOP = 'Costado superior';
+const TEXT_SLOT_SIDE_BOTTOM = 'Costado inferior';
 
 const EMPTY_FORM = {
   author: DEFAULT_AUTHOR,
   body: '',
   deck: '',
   imageUrl: '',
+  homeSlot: SLOT_AUTO,
   section: SECTION_NEWS,
+  showDeckOnHome: false,
   status: STATUS_PUBLISHED,
   title: '',
 };
@@ -167,8 +183,9 @@ const Admin = () => {
   }, [token]);
 
   const onChange = (event) => {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { checked, name, type, value } = event.target;
+    const nextValue = type === INPUT_CHECKBOX ? checked : value;
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
   };
 
   const onAdsChange = (changeEvent) => {
@@ -201,8 +218,10 @@ const Admin = () => {
       author: note.author || '',
       body: note.body || '',
       deck: note.deck || '',
+      homeSlot: note.homeSlot || SLOT_AUTO,
       imageUrl: note.imageUrl || '',
       section: note.section || SECTION_NEWS,
+      showDeckOnHome: Boolean(note.showDeckOnHome),
       status: note.status || STATUS_PUBLISHED,
       title: note.title || '',
     });
@@ -273,11 +292,20 @@ const Admin = () => {
     }
   };
 
-  const noteItems = notes.map((note) => (
+  const getSlotLabel = (slot) => {
+    if (slot === SLOT_MAIN) return TEXT_SLOT_MAIN;
+    if (slot === SLOT_SIDE_TOP) return TEXT_SLOT_SIDE_TOP;
+    if (slot === SLOT_SIDE_BOTTOM) return TEXT_SLOT_SIDE_BOTTOM;
+    return TEXT_SLOT_AUTO;
+  };
+
+  const noteItems = notes.map((note) => {
+    const slotLabel = getSlotLabel(note.homeSlot);
+    return (
     <li key={note.id} className={CLASS_ITEM}>
       <div>
         <p className={CLASS_ITEM_TITLE}>{note.title}</p>
-        <p className={CLASS_ITEM_META}>{note.status}</p>
+        <p className={CLASS_ITEM_META}>{note.status} · {slotLabel}</p>
       </div>
       <div className={CLASS_ITEM_ACTIONS}>
         <button type={INPUT_BUTTON} className={CLASS_BTN_SECONDARY} onClick={() => onEdit(note)}>
@@ -288,7 +316,8 @@ const Admin = () => {
         </button>
       </div>
     </li>
-  ));
+    );
+  });
 
   const getLogin = () => (
     <form className={CLASS_LOGIN} onSubmit={onLogin}>
@@ -475,6 +504,24 @@ const Admin = () => {
               <option value={STATUS_PUBLISHED}>{STATUS_PUBLISHED}</option>
               <option value={STATUS_DRAFT}>{STATUS_DRAFT}</option>
             </select>
+          </label>
+          <label className={CLASS_FIELD}>
+            {TEXT_HOME_SLOT}
+            <select className={CLASS_INPUT} name={FIELD_HOME_SLOT} value={form.homeSlot} onChange={onChange}>
+              <option value={SLOT_AUTO}>{TEXT_SLOT_AUTO}</option>
+              <option value={SLOT_MAIN}>{TEXT_SLOT_MAIN}</option>
+              <option value={SLOT_SIDE_TOP}>{TEXT_SLOT_SIDE_TOP}</option>
+              <option value={SLOT_SIDE_BOTTOM}>{TEXT_SLOT_SIDE_BOTTOM}</option>
+            </select>
+          </label>
+          <label className={CLASS_FIELD_CHECK}>
+            <input
+              type={INPUT_CHECKBOX}
+              name={FIELD_SHOW_DECK}
+              checked={form.showDeckOnHome}
+              onChange={onChange}
+            />
+            {TEXT_SHOW_DECK}
           </label>
           <div className={CLASS_FORM_ACTIONS}>
             <button type={INPUT_SUBMIT} className={CLASS_BTN}>

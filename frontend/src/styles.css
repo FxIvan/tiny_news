@@ -193,9 +193,7 @@ a {
 }
 
 .story-card-img-ctn {
-  align-items: center;
-  display: flex;
-  justify-content: center;
+  aspect-ratio: 16 / 9;
   margin: 0 0 12px;
   overflow: hidden;
   width: 100%;
@@ -205,11 +203,9 @@ a {
   border: none;
   border-radius: 3px;
   display: block;
-  height: auto;
-  max-height: 420px;
-  max-width: 100%;
-  object-fit: contain;
-  width: auto;
+  height: 100%;
+  object-fit: fill;
+  width: 100%;
 }
 
 .article {
@@ -238,7 +234,6 @@ a {
   display: block;
   height: auto;
   margin: 0 auto 16px;
-  max-height: 720px;
   max-width: 100%;
   object-fit: contain;
   width: auto;
@@ -300,6 +295,11 @@ a {
   font-weight: 500;
   gap: 6px;
   margin-bottom: 12px;
+}
+
+.field-check {
+  align-items: center;
+  flex-direction: row;
 }
 
 .input {
@@ -445,10 +445,6 @@ a {
 
   .story-card-hl-big {
     font-size: 36px;
-  }
-
-  .story-card-img {
-    max-height: 520px;
   }
 
   .article-title {

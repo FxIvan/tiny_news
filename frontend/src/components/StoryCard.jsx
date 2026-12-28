@@ -15,11 +15,12 @@ const CLASS_IMG_CTN = 'story-card-img-ctn';
 const CLASS_IMG = 'global-image story-card-img';
 const AUTHOR_PREFIX = 'Por ';
 
-const StoryCard = ({ note, showDeck = false, big = false }) => {
+const StoryCard = ({ note, big = false }) => {
   const headlineClass = big ? CLASS_HL_BIG : CLASS_HL;
   const notePath = getNotePath(note?.slug);
 
   const getDeck = () => {
+    const showDeck = note.showDeckOnHome == null ? big : Boolean(note.showDeckOnHome);
     if (!showDeck || !note.deck) return null;
     return <h3 className={CLASS_DECK}>{note.deck}</h3>;
   };
