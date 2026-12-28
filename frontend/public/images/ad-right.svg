@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="600" viewBox="0 0 160 600">
+  <rect width="160" height="600" fill="#1f1f1f"/>
+  <text x="80" y="280" text-anchor="middle" fill="#f68e01" font-family="Roboto, Arial" font-size="18" font-weight="700">AD</text>
+  <text x="80" y="310" text-anchor="middle" fill="#ffffff" font-family="Roboto, Arial" font-size="14">DER</text>
+</svg>

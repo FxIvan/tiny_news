@@ -6,9 +6,11 @@ import {
   createNote,
   deleteNote,
   ensureSeed,
+  getAds,
   getNoteBySlug,
   getStoreMode,
   listNotes,
+  saveAds,
   updateNote,
 } from './store.js';
 
@@ -33,6 +35,26 @@ const requireAdmin = (req, res, next) => {
 
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, store: getStoreMode() });
+});
+
+app.get('/api/ads', async (_req, res) => {
+  try {
+    const ads = await getAds();
+    res.json(ads);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: 'No se pudieron leer los avisos' });
+  }
+});
+
+app.put('/api/ads', requireAdmin, async (req, res) => {
+  try {
+    const ads = await saveAds(req.body || {});
+    res.json(ads);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: 'No se pudieron guardar los avisos' });
+  }
 });
 
 app.get('/api/notes', async (req, res) => {

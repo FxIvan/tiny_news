@@ -8,9 +8,16 @@ import { nowIso, slugify } from './utils.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'notes.json');
+const ADS_FILE = path.join(DATA_DIR, 'ads.json');
 
 const useFirestore = String(process.env.USE_FIRESTORE || 'false') === 'true';
 const COLLECTION = 'notes';
+const ADS_DOC = 'megalaterals';
+
+const EMPTY_ADS = {
+  leftImageUrl: '',
+  rightImageUrl: '',
+};
 
 let firestoreDb = null;
 
@@ -175,4 +182,43 @@ export const deleteNote = async (id) => {
   if (next.length === notes.length) return false;
   await writeLocal(next);
   return true;
+};
+
+const normalizeAds = (payload = {}) => ({
+  leftImageUrl: String(payload.leftImageUrl || '').trim(),
+  rightImageUrl: String(payload.rightImageUrl || '').trim(),
+});
+
+const readLocalAds = async () => {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  try {
+    const raw = await fs.readFile(ADS_FILE, 'utf8');
+    try {
+      return normalizeAds(JSON.parse(raw));
+    } catch (err) {
+      console.log(err);
+      return { ...EMPTY_ADS };
+    }
+  } catch (err) {
+    console.log(err);
+    return { ...EMPTY_ADS };
+  }
+};
+
+export const getAds = async () => {
+  if (!useFirestore) return readLocalAds();
+  const snap = await getDb().collection('config').doc(ADS_DOC).get();
+  if (!snap.exists) return { ...EMPTY_ADS };
+  return normalizeAds(snap.data());
+};
+
+export const saveAds = async (payload) => {
+  const ads = normalizeAds(payload);
+  if (useFirestore) {
+    await getDb().collection('config').doc(ADS_DOC).set(ads);
+    return ads;
+  }
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(ADS_FILE, JSON.stringify(ads, null, 2), 'utf8');
+  return ads;
 };

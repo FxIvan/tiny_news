@@ -1,24 +1,113 @@
 import React, { useEffect, useState } from 'react';
-import { fetchNotes, removeNote, saveNote } from '../api.js';
+import { fetchAds, fetchNotes, removeNote, saveAds, saveNote } from '../api.js';
+import { TOKEN_KEY } from '../constants.js';
+
+const CLASS_LAYOUT = 'new-centered-layout';
+const CLASS_BODY = 'new-centered-body';
+const CLASS_LOGIN = 'admin-login';
+const CLASS_FORM = 'admin-form';
+const CLASS_LIST = 'admin-list';
+const CLASS_ADMIN_LAYOUT = 'admin-layout';
+const CLASS_FORM_HEAD = 'admin-form-head';
+const CLASS_ITEM = 'admin-item';
+const CLASS_ITEM_TITLE = 'admin-item-title';
+const CLASS_ITEM_META = 'admin-item-meta';
+const CLASS_ITEM_ACTIONS = 'admin-item-actions';
+const CLASS_FORM_ACTIONS = 'admin-form-actions';
+const CLASS_FIELD = 'field';
+const CLASS_INPUT = 'input';
+const CLASS_TEXTAREA = 'input textarea';
+const CLASS_BTN = 'btn';
+const CLASS_BTN_SECONDARY = 'btn btn-secondary';
+const CLASS_BTN_DANGER = 'btn btn-danger';
+const CLASS_ADS = 'admin-ads';
+const CLASS_PREVIEW = 'admin-preview';
+const CLASS_PREVIEW_AD = 'admin-preview admin-preview-ad';
+const CLASS_ITEMS = 'admin-items';
+const CLASS_TITLE = 'article-title';
+const CLASS_LIST_TITLE = 'title-bar-text';
+const CLASS_STATUS = 'status-text';
+const CLASS_STATUS_OK = 'status-ok';
+
+const STATUS_PUBLISHED = 'published';
+const STATUS_DRAFT = 'draft';
+const SECTION_NEWS = 'noticias';
+const DEFAULT_AUTHOR = 'Redacción Tiny';
+const INPUT_PASSWORD = 'password';
+const INPUT_BUTTON = 'button';
+const INPUT_SUBMIT = 'submit';
+const BODY_ROWS = '8';
+
+const TEXT_ADMIN_TITLE = 'Admin TINYNEWS';
+const TEXT_TOKEN = 'Token';
+const TEXT_ENTER = 'Entrar';
+const TEXT_LOGOUT = 'Salir';
+const TEXT_NEW_NOTE = 'Nueva nota';
+const TEXT_EDIT_NOTE = 'Editar nota';
+const TEXT_TITLE = 'Título';
+const TEXT_DECK = 'Bajada';
+const TEXT_IMAGE_URL = 'URL de foto';
+const TEXT_BODY = 'Cuerpo';
+const TEXT_AUTHOR = 'Autor';
+const TEXT_STATUS = 'Estado';
+const TEXT_PUBLISH = 'Publicar';
+const TEXT_SAVE = 'Guardar cambios';
+const TEXT_CANCEL = 'Cancelar';
+const TEXT_EDIT = 'Editar';
+const TEXT_DELETE = 'Borrar';
+const TEXT_NOTES = 'Notas cargadas';
+const TEXT_ADS = 'Megalaterales';
+const TEXT_LEFT_IMAGE = 'Imagen izquierda';
+const TEXT_RIGHT_IMAGE = 'Imagen derecha';
+const TEXT_SAVE_ADS = 'Guardar megalaterales';
+const TEXT_PREVIEW = 'Vista previa';
+const TEXT_LEFT_PREVIEW = 'Megalateral izquierdo';
+const TEXT_RIGHT_PREVIEW = 'Megalateral derecho';
+const TEXT_UPDATED = 'Nota actualizada';
+const TEXT_PUBLISHED = 'Nota publicada';
+const TEXT_DELETED = 'Nota borrada';
+const TEXT_ADS_SAVED = 'Megalaterales guardados';
+const TEXT_AUTH_ERROR = 'Token inválido o API caída';
+const TEXT_SAVE_ERROR = 'No se pudo guardar';
+const TEXT_ADS_ERROR = 'No se pudieron guardar los avisos';
+const TEXT_DELETE_ERROR = 'No se pudo borrar';
+const PLACEHOLDER_IMAGE = 'https://storage.googleapis.com/tu-bucket/foto.jpg';
+const PLACEHOLDER_AD_LEFT = 'https://storage.googleapis.com/tinynews/ad-left.png';
+const PLACEHOLDER_AD_RIGHT = 'https://storage.googleapis.com/tinynews/ad-right.png';
+const FIELD_LEFT_IMAGE = 'leftImageUrl';
+const FIELD_RIGHT_IMAGE = 'rightImageUrl';
+const FIELD_TITLE = 'title';
+const FIELD_DECK = 'deck';
+const FIELD_IMAGE = 'imageUrl';
+const FIELD_BODY = 'body';
+const FIELD_AUTHOR = 'author';
+const FIELD_STATUS = 'status';
 
 const EMPTY_FORM = {
-  author: 'Redacción Tiny',
+  author: DEFAULT_AUTHOR,
   body: '',
   deck: '',
   imageUrl: '',
-  section: 'noticias',
-  status: 'published',
+  section: SECTION_NEWS,
+  status: STATUS_PUBLISHED,
   title: '',
 };
 
+const EMPTY_ADS = {
+  leftImageUrl: '',
+  rightImageUrl: '',
+};
+
 const Admin = () => {
-  const [token, setToken] = useState(() => localStorage.getItem('tinynews_token') || '');
+  const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
   const [authInput, setAuthInput] = useState('');
   const [notes, setNotes] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [ads, setAds] = useState(EMPTY_ADS);
+  const [adsMessage, setAdsMessage] = useState('');
 
   const loadNotes = async (currentToken) => {
     try {
@@ -26,13 +115,23 @@ const Admin = () => {
       setNotes(data);
     } catch (err) {
       console.log(err);
-      setError('Token inválido o API caída');
+      setError(TEXT_AUTH_ERROR);
+    }
+  };
+
+  const loadAds = async () => {
+    try {
+      const data = await fetchAds();
+      setAds({ ...EMPTY_ADS, ...data });
+    } catch (err) {
+      console.log(err);
     }
   };
 
   useEffect(() => {
     if (!token) return;
     loadNotes(token);
+    loadAds();
   }, [token]);
 
   const onChange = (event) => {
@@ -40,16 +139,21 @@ const Admin = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
+  const onAdsChange = (event) => {
+    const { name, value } = event.target;
+    setAds((prev) => ({ ...prev, [name]: value }));
+  };
+
   const onLogin = (event) => {
     event.preventDefault();
-    localStorage.setItem('tinynews_token', authInput);
+    localStorage.setItem(TOKEN_KEY, authInput);
     setToken(authInput);
     setAuthInput('');
     setError('');
   };
 
   const onLogout = () => {
-    localStorage.removeItem('tinynews_token');
+    localStorage.removeItem(TOKEN_KEY);
     setToken('');
     setNotes([]);
   };
@@ -61,8 +165,8 @@ const Admin = () => {
       body: note.body || '',
       deck: note.deck || '',
       imageUrl: note.imageUrl || '',
-      section: note.section || 'noticias',
-      status: note.status || 'published',
+      section: note.section || SECTION_NEWS,
+      status: note.status || STATUS_PUBLISHED,
       title: note.title || '',
     });
     setMessage('');
@@ -80,12 +184,27 @@ const Admin = () => {
     setError('');
     try {
       await saveNote({ token, note: form, id: editingId || undefined });
-      setMessage(editingId ? 'Nota actualizada' : 'Nota publicada');
+      const successText = editingId ? TEXT_UPDATED : TEXT_PUBLISHED;
+      setMessage(successText);
       onReset();
       await loadNotes(token);
     } catch (err) {
       console.log(err);
-      setError(err.message || 'No se pudo guardar');
+      setError(err.message || TEXT_SAVE_ERROR);
+    }
+  };
+
+  const onSaveAds = async (event) => {
+    event.preventDefault();
+    setAdsMessage('');
+    setError('');
+    try {
+      const data = await saveAds({ token, ads });
+      setAds({ ...EMPTY_ADS, ...data });
+      setAdsMessage(TEXT_ADS_SAVED);
+    } catch (err) {
+      console.log(err);
+      setError(err.message || TEXT_ADS_ERROR);
     }
   };
 
@@ -96,114 +215,197 @@ const Admin = () => {
       await removeNote({ token, id });
       if (editingId === id) onReset();
       await loadNotes(token);
-      setMessage('Nota borrada');
+      setMessage(TEXT_DELETED);
     } catch (err) {
       console.log(err);
-      setError('No se pudo borrar');
+      setError(TEXT_DELETE_ERROR);
     }
   };
 
   const noteItems = notes.map((note) => (
-    <li key={note.id} className="admin-item">
+    <li key={note.id} className={CLASS_ITEM}>
       <div>
-        <p className="admin-item-title">{note.title}</p>
-        <p className="admin-item-meta">{note.status}</p>
+        <p className={CLASS_ITEM_TITLE}>{note.title}</p>
+        <p className={CLASS_ITEM_META}>{note.status}</p>
       </div>
-      <div className="admin-item-actions">
-        <button type="button" className="btn btn-secondary" onClick={() => onEdit(note)}>
-          Editar
+      <div className={CLASS_ITEM_ACTIONS}>
+        <button type={INPUT_BUTTON} className={CLASS_BTN_SECONDARY} onClick={() => onEdit(note)}>
+          {TEXT_EDIT}
         </button>
-        <button type="button" className="btn btn-danger" onClick={() => onDelete(note.id)}>
-          Borrar
+        <button type={INPUT_BUTTON} className={CLASS_BTN_DANGER} onClick={() => onDelete(note.id)}>
+          {TEXT_DELETE}
         </button>
       </div>
     </li>
   ));
 
   const getLogin = () => (
-    <form className="admin-login" onSubmit={onLogin}>
-      <h1 className="article-title">Admin TINYNEWS</h1>
-      <label className="field">
-        Token
+    <form className={CLASS_LOGIN} onSubmit={onLogin}>
+      <h1 className={CLASS_TITLE}>{TEXT_ADMIN_TITLE}</h1>
+      <label className={CLASS_FIELD}>
+        {TEXT_TOKEN}
         <input
-          className="input"
-          type="password"
+          className={CLASS_INPUT}
+          type={INPUT_PASSWORD}
           value={authInput}
           onChange={(event) => setAuthInput(event.target.value)}
         />
       </label>
-      <button type="submit" className="btn">
-        Entrar
+      <button type={INPUT_SUBMIT} className={CLASS_BTN}>
+        {TEXT_ENTER}
       </button>
     </form>
   );
 
-  const getEditor = () => (
-    <div className="admin-layout">
-      <form className="admin-form" onSubmit={onSubmit}>
-        <div className="admin-form-head">
-          <h1 className="article-title">{editingId ? 'Editar nota' : 'Nueva nota'}</h1>
-          <button type="button" className="btn btn-secondary" onClick={onLogout}>
-            Salir
-          </button>
-        </div>
-        <label className="field">
-          Título
-          <input className="input" name="title" value={form.title} onChange={onChange} required />
-        </label>
-        <label className="field">
-          Bajada
-          <input className="input" name="deck" value={form.deck} onChange={onChange} />
-        </label>
-        <label className="field">
-          URL de foto
-          <input
-            className="input"
-            name="imageUrl"
-            value={form.imageUrl}
-            onChange={onChange}
-            placeholder="https://storage.googleapis.com/tu-bucket/foto.jpg"
-          />
-        </label>
-        {form.imageUrl ? <img className="admin-preview" src={form.imageUrl} alt="Vista previa" /> : null}
-        <label className="field">
-          Cuerpo
-          <textarea className="input textarea" name="body" value={form.body} onChange={onChange} rows="8" />
-        </label>
-        <label className="field">
-          Autor
-          <input className="input" name="author" value={form.author} onChange={onChange} />
-        </label>
-        <label className="field">
-          Estado
-          <select className="input" name="status" value={form.status} onChange={onChange}>
-            <option value="published">published</option>
-            <option value="draft">draft</option>
-          </select>
-        </label>
-        <div className="admin-form-actions">
-          <button type="submit" className="btn">
-            {editingId ? 'Guardar cambios' : 'Publicar'}
-          </button>
-          {editingId ? (
-            <button type="button" className="btn btn-secondary" onClick={onReset}>
-              Cancelar
-            </button>
-          ) : null}
-        </div>
-        {message ? <p className="status-ok">{message}</p> : null}
-        {error ? <p className="status-text">{error}</p> : null}
-      </form>
-      <aside className="admin-list">
-        <h2 className="title-bar-text">Notas cargadas</h2>
-        <ul className="admin-items">{noteItems}</ul>
-      </aside>
-    </div>
+  const getLeftAdPreview = () => {
+    if (!ads.leftImageUrl) return null;
+    return <img className={CLASS_PREVIEW_AD} src={ads.leftImageUrl} alt={TEXT_LEFT_PREVIEW} />;
+  };
+
+  const getRightAdPreview = () => {
+    if (!ads.rightImageUrl) return null;
+    return <img className={CLASS_PREVIEW_AD} src={ads.rightImageUrl} alt={TEXT_RIGHT_PREVIEW} />;
+  };
+
+  const getAdsMessage = () => {
+    if (!adsMessage) return null;
+    return <p className={CLASS_STATUS_OK}>{adsMessage}</p>;
+  };
+
+  const getAdsForm = () => (
+    <form className={CLASS_ADS} onSubmit={onSaveAds}>
+      <h2 className={CLASS_TITLE}>{TEXT_ADS}</h2>
+      <label className={CLASS_FIELD}>
+        {TEXT_LEFT_IMAGE}
+        <input
+          className={CLASS_INPUT}
+          name={FIELD_LEFT_IMAGE}
+          value={ads.leftImageUrl}
+          onChange={onAdsChange}
+          placeholder={PLACEHOLDER_AD_LEFT}
+        />
+      </label>
+      {getLeftAdPreview()}
+      <label className={CLASS_FIELD}>
+        {TEXT_RIGHT_IMAGE}
+        <input
+          className={CLASS_INPUT}
+          name={FIELD_RIGHT_IMAGE}
+          value={ads.rightImageUrl}
+          onChange={onAdsChange}
+          placeholder={PLACEHOLDER_AD_RIGHT}
+        />
+      </label>
+      {getRightAdPreview()}
+      <button type={INPUT_SUBMIT} className={CLASS_BTN}>
+        {TEXT_SAVE_ADS}
+      </button>
+      {getAdsMessage()}
+    </form>
   );
 
+  const getFormPreview = () => {
+    if (!form.imageUrl) return null;
+    return <img className={CLASS_PREVIEW} src={form.imageUrl} alt={TEXT_PREVIEW} />;
+  };
+
+  const getCancelButton = () => {
+    if (!editingId) return null;
+    return (
+      <button type={INPUT_BUTTON} className={CLASS_BTN_SECONDARY} onClick={onReset}>
+        {TEXT_CANCEL}
+      </button>
+    );
+  };
+
+  const getMessage = () => {
+    if (!message) return null;
+    return <p className={CLASS_STATUS_OK}>{message}</p>;
+  };
+
+  const getError = () => {
+    if (!error) return null;
+    return <p className={CLASS_STATUS}>{error}</p>;
+  };
+
+  const getEditor = () => {
+    const formTitle = editingId ? TEXT_EDIT_NOTE : TEXT_NEW_NOTE;
+    const submitLabel = editingId ? TEXT_SAVE : TEXT_PUBLISH;
+    return (
+      <div className={CLASS_ADMIN_LAYOUT}>
+        <form className={CLASS_FORM} onSubmit={onSubmit}>
+          <div className={CLASS_FORM_HEAD}>
+            <h1 className={CLASS_TITLE}>{formTitle}</h1>
+            <button type={INPUT_BUTTON} className={CLASS_BTN_SECONDARY} onClick={onLogout}>
+              {TEXT_LOGOUT}
+            </button>
+          </div>
+          <label className={CLASS_FIELD}>
+            {TEXT_TITLE}
+            <input className={CLASS_INPUT} name={FIELD_TITLE} value={form.title} onChange={onChange} required />
+          </label>
+          <label className={CLASS_FIELD}>
+            {TEXT_DECK}
+            <input className={CLASS_INPUT} name={FIELD_DECK} value={form.deck} onChange={onChange} />
+          </label>
+          <label className={CLASS_FIELD}>
+            {TEXT_IMAGE_URL}
+            <input
+              className={CLASS_INPUT}
+              name={FIELD_IMAGE}
+              value={form.imageUrl}
+              onChange={onChange}
+              placeholder={PLACEHOLDER_IMAGE}
+            />
+          </label>
+          {getFormPreview()}
+          <label className={CLASS_FIELD}>
+            {TEXT_BODY}
+            <textarea
+              className={CLASS_TEXTAREA}
+              name={FIELD_BODY}
+              value={form.body}
+              onChange={onChange}
+              rows={BODY_ROWS}
+            />
+          </label>
+          <label className={CLASS_FIELD}>
+            {TEXT_AUTHOR}
+            <input className={CLASS_INPUT} name={FIELD_AUTHOR} value={form.author} onChange={onChange} />
+          </label>
+          <label className={CLASS_FIELD}>
+            {TEXT_STATUS}
+            <select className={CLASS_INPUT} name={FIELD_STATUS} value={form.status} onChange={onChange}>
+              <option value={STATUS_PUBLISHED}>{STATUS_PUBLISHED}</option>
+              <option value={STATUS_DRAFT}>{STATUS_DRAFT}</option>
+            </select>
+          </label>
+          <div className={CLASS_FORM_ACTIONS}>
+            <button type={INPUT_SUBMIT} className={CLASS_BTN}>
+              {submitLabel}
+            </button>
+            {getCancelButton()}
+          </div>
+          {getMessage()}
+          {getError()}
+        </form>
+        <aside className={CLASS_LIST}>
+          <h2 className={CLASS_LIST_TITLE}>{TEXT_NOTES}</h2>
+          <ul className={CLASS_ITEMS}>{noteItems}</ul>
+          {getAdsForm()}
+        </aside>
+      </div>
+    );
+  };
+
+  const getView = () => {
+    if (token) return getEditor();
+    return getLogin();
+  };
+
   return (
-    <main className="new-centered-layout">
-      <div className="new-centered-body">{token ? getEditor() : getLogin()}</div>
+    <main className={CLASS_LAYOUT}>
+      <div className={CLASS_BODY}>{getView()}</div>
     </main>
   );
 };

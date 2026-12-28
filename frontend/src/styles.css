@@ -59,11 +59,12 @@ a {
   display: flex;
 }
 
-.logo-text {
-  color: var(--orange-100);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.logo-img {
+  display: block;
+  height: 40px;
+  max-width: 100%;
+  object-fit: contain;
+  width: auto;
 }
 
 .admin-link {
@@ -85,6 +86,24 @@ a {
   min-width: 0;
   padding: 16px;
   width: 100%;
+}
+
+.new-span-rail-left,
+.new-span-rail-right {
+  display: none;
+}
+
+.megalateral {
+  padding: 16px 8px;
+  position: sticky;
+  top: 72px;
+}
+
+.megalateral-img {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  width: 160px;
 }
 
 .three-elements-chain,
@@ -314,12 +333,21 @@ a {
   background-color: var(--red-100);
 }
 
+.admin-ads {
+  margin-top: 24px;
+}
+
 .admin-preview {
   display: block;
   margin: 0 0 12px;
   max-height: 220px;
-  object-fit: cover;
+  object-fit: contain;
   width: 100%;
+}
+
+.admin-preview-ad {
+  max-height: 280px;
+  width: auto;
 }
 
 .admin-items {
@@ -403,5 +431,37 @@ a {
 
   .admin-list {
     width: 42%;
+  }
+}
+
+@media (min-width: 990px) {
+  .new-centered-layout {
+    display: grid;
+    grid-template-areas: 'body right';
+    grid-template-columns: minmax(0, 1fr) 176px;
+    margin: 0 auto;
+    max-width: 1412px;
+  }
+
+  .new-centered-body {
+    grid-area: body;
+  }
+
+  .new-span-rail-right {
+    display: block;
+    grid-area: right;
+  }
+}
+
+@media (min-width: 1620px) {
+  .new-centered-layout {
+    grid-template-areas: 'left body right';
+    grid-template-columns: 176px minmax(0, 1fr) 176px;
+    max-width: 1588px;
+  }
+
+  .new-span-rail-left {
+    display: block;
+    grid-area: left;
   }
 }

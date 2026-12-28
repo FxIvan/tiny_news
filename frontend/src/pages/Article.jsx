@@ -1,6 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import PageLayout from '../components/PageLayout.jsx';
 import { fetchNote } from '../api.js';
+import { ROUTE_HOME } from '../constants.js';
+
+const CLASS_STATUS = 'status-text';
+const CLASS_ARTICLE = 'article';
+const CLASS_TITLE = 'article-title';
+const CLASS_DECK = 'article-deck';
+const CLASS_DATE = 'story-card-date';
+const CLASS_IMAGE = 'article-image';
+const CLASS_BODY = 'article-body';
+const CLASS_PARAGRAPH = 'article-paragraph';
+const CLASS_BACK = 'back-link';
+const TEXT_LOADING = 'Cargando nota...';
+const TEXT_NOT_FOUND = 'Nota no encontrada';
+const TEXT_ERROR = 'No se encontró la nota';
+const TEXT_BACK = 'Volver a portada';
+const AUTHOR_PREFIX = 'Por ';
 
 const Article = () => {
   const { slug } = useParams();
@@ -17,7 +34,7 @@ const Article = () => {
         setNote(data);
       } catch (err) {
         console.log(err);
-        setError('No se encontró la nota');
+        setError(TEXT_ERROR);
       } finally {
         setLoading(false);
       }
@@ -30,37 +47,45 @@ const Article = () => {
     .map((text) => text.trim())
     .filter(Boolean)
     .map((text) => (
-      <p key={text} className="article-paragraph">
+      <p key={text} className={CLASS_PARAGRAPH}>
         {text}
       </p>
     ));
 
+  const getDeck = () => {
+    if (!note.deck) return null;
+    return <p className={CLASS_DECK}>{note.deck}</p>;
+  };
+
+  const getImage = () => {
+    if (!note.imageUrl) return null;
+    return <img className={CLASS_IMAGE} src={note.imageUrl} alt={note.title} />;
+  };
+
   const getArticle = () => {
-    if (loading) return <p className="status-text">Cargando nota...</p>;
-    if (error || !note) return <p className="status-text">{error || 'Nota no encontrada'}</p>;
+    if (loading) return <p className={CLASS_STATUS}>{TEXT_LOADING}</p>;
+    if (error || !note) {
+      const statusText = error || TEXT_NOT_FOUND;
+      return <p className={CLASS_STATUS}>{statusText}</p>;
+    }
     return (
-      <article className="article">
-        <h1 className="article-title">{note.title}</h1>
-        {note.deck ? <p className="article-deck">{note.deck}</p> : null}
-        <p className="story-card-date">
-          Por {note.author}
+      <article className={CLASS_ARTICLE}>
+        <h1 className={CLASS_TITLE}>{note.title}</h1>
+        {getDeck()}
+        <p className={CLASS_DATE}>
+          {AUTHOR_PREFIX}
+          {note.author}
         </p>
-        {note.imageUrl ? (
-          <img className="article-image" src={note.imageUrl} alt={note.title} />
-        ) : null}
-        <div className="article-body">{paragraphs}</div>
-        <Link to="/" className="back-link">
-          Volver a portada
+        {getImage()}
+        <div className={CLASS_BODY}>{paragraphs}</div>
+        <Link to={ROUTE_HOME} className={CLASS_BACK}>
+          {TEXT_BACK}
         </Link>
       </article>
     );
   };
 
-  return (
-    <main className="new-centered-layout">
-      <div className="new-centered-body">{getArticle()}</div>
-    </main>
-  );
+  return <PageLayout>{getArticle()}</PageLayout>;
 };
 
 export default Article;
