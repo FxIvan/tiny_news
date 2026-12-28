@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { fetchAds, fetchNotes, removeNote, saveAds, saveNote } from '../api.js';
+import { fetchAds, fetchEvent, fetchNotes, removeNote, saveAds, saveEvent, saveNote } from '../api.js';
 import { TOKEN_KEY } from '../constants.js';
 
 const CLASS_LAYOUT = 'new-centered-layout';
@@ -21,6 +21,7 @@ const CLASS_BTN = 'btn';
 const CLASS_BTN_SECONDARY = 'btn btn-secondary';
 const CLASS_BTN_DANGER = 'btn btn-danger';
 const CLASS_ADS = 'admin-ads';
+const CLASS_EVENT = 'admin-event';
 const CLASS_PREVIEW = 'admin-preview';
 const CLASS_PREVIEW_AD = 'admin-preview admin-preview-ad';
 const CLASS_ITEMS = 'admin-items';
@@ -35,6 +36,7 @@ const SECTION_NEWS = 'noticias';
 const DEFAULT_AUTHOR = 'Redacción Tiny';
 const INPUT_PASSWORD = 'password';
 const INPUT_BUTTON = 'button';
+const INPUT_DATE = 'date';
 const INPUT_SUBMIT = 'submit';
 const BODY_ROWS = '8';
 
@@ -57,6 +59,18 @@ const TEXT_EDIT = 'Editar';
 const TEXT_DELETE = 'Borrar';
 const TEXT_NOTES = 'Notas cargadas';
 const TEXT_ADS = 'Megalaterales';
+const TEXT_EVENT = 'Evento';
+const TEXT_EVENT_DATE = 'Día del evento';
+const TEXT_COUNTDOWN = 'Texto previo';
+const TEXT_ARRIVED = 'Texto del día';
+const TEXT_SAVE_EVENT = 'Guardar evento';
+const TEXT_EVENT_SAVED = 'Evento guardado';
+const TEXT_EVENT_ERROR = 'No se pudo guardar el evento';
+const PLACEHOLDER_COUNTDOWN = 'MEDRANISMO AWARDS';
+const PLACEHOLDER_ARRIVED = 'Llego el dia';
+const FIELD_EVENT_DATE = 'eventDate';
+const FIELD_COUNTDOWN = 'countdownText';
+const FIELD_ARRIVED = 'arrivedText';
 const TEXT_LEFT_IMAGE = 'Imagen izquierda';
 const TEXT_RIGHT_IMAGE = 'Imagen derecha';
 const TEXT_SAVE_ADS = 'Guardar megalaterales';
@@ -98,6 +112,12 @@ const EMPTY_ADS = {
   rightImageUrl: '',
 };
 
+const EMPTY_EVENT = {
+  arrivedText: '',
+  countdownText: '',
+  eventDate: '',
+};
+
 const Admin = () => {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
   const [authInput, setAuthInput] = useState('');
@@ -108,6 +128,8 @@ const Admin = () => {
   const [error, setError] = useState('');
   const [ads, setAds] = useState(EMPTY_ADS);
   const [adsMessage, setAdsMessage] = useState('');
+  const [event, setEvent] = useState(EMPTY_EVENT);
+  const [eventMessage, setEventMessage] = useState('');
 
   const loadNotes = async (currentToken) => {
     try {
@@ -128,10 +150,20 @@ const Admin = () => {
     }
   };
 
+  const loadEvent = async () => {
+    try {
+      const data = await fetchEvent();
+      setEvent({ ...EMPTY_EVENT, ...data });
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   useEffect(() => {
     if (!token) return;
     loadNotes(token);
     loadAds();
+    loadEvent();
   }, [token]);
 
   const onChange = (event) => {
@@ -139,9 +171,14 @@ const Admin = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const onAdsChange = (event) => {
-    const { name, value } = event.target;
+  const onAdsChange = (changeEvent) => {
+    const { name, value } = changeEvent.target;
     setAds((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const onEventChange = (changeEvent) => {
+    const { name, value } = changeEvent.target;
+    setEvent((prev) => ({ ...prev, [name]: value }));
   };
 
   const onLogin = (event) => {
@@ -208,6 +245,20 @@ const Admin = () => {
     }
   };
 
+  const onSaveEvent = async (submitEvent) => {
+    submitEvent.preventDefault();
+    setEventMessage('');
+    setError('');
+    try {
+      const data = await saveEvent({ token, event });
+      setEvent({ ...EMPTY_EVENT, ...data });
+      setEventMessage(TEXT_EVENT_SAVED);
+    } catch (err) {
+      console.log(err);
+      setError(err.message || TEXT_EVENT_ERROR);
+    }
+  };
+
   const onDelete = async (id) => {
     setMessage('');
     setError('');
@@ -271,6 +322,51 @@ const Admin = () => {
     if (!adsMessage) return null;
     return <p className={CLASS_STATUS_OK}>{adsMessage}</p>;
   };
+
+  const getEventMessage = () => {
+    if (!eventMessage) return null;
+    return <p className={CLASS_STATUS_OK}>{eventMessage}</p>;
+  };
+
+  const getEventForm = () => (
+    <form className={CLASS_EVENT} onSubmit={onSaveEvent}>
+      <h2 className={CLASS_TITLE}>{TEXT_EVENT}</h2>
+      <label className={CLASS_FIELD}>
+        {TEXT_COUNTDOWN}
+        <input
+          className={CLASS_INPUT}
+          name={FIELD_COUNTDOWN}
+          value={event.countdownText}
+          onChange={onEventChange}
+          placeholder={PLACEHOLDER_COUNTDOWN}
+        />
+      </label>
+      <label className={CLASS_FIELD}>
+        {TEXT_EVENT_DATE}
+        <input
+          className={CLASS_INPUT}
+          type={INPUT_DATE}
+          name={FIELD_EVENT_DATE}
+          value={event.eventDate}
+          onChange={onEventChange}
+        />
+      </label>
+      <label className={CLASS_FIELD}>
+        {TEXT_ARRIVED}
+        <input
+          className={CLASS_INPUT}
+          name={FIELD_ARRIVED}
+          value={event.arrivedText}
+          onChange={onEventChange}
+          placeholder={PLACEHOLDER_ARRIVED}
+        />
+      </label>
+      <button type={INPUT_SUBMIT} className={CLASS_BTN}>
+        {TEXT_SAVE_EVENT}
+      </button>
+      {getEventMessage()}
+    </form>
+  );
 
   const getAdsForm = () => (
     <form className={CLASS_ADS} onSubmit={onSaveAds}>
@@ -392,6 +488,7 @@ const Admin = () => {
         <aside className={CLASS_LIST}>
           <h2 className={CLASS_LIST_TITLE}>{TEXT_NOTES}</h2>
           <ul className={CLASS_ITEMS}>{noteItems}</ul>
+          {getEventForm()}
           {getAdsForm()}
         </aside>
       </div>

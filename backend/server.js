@@ -7,10 +7,12 @@ import {
   deleteNote,
   ensureSeed,
   getAds,
+  getEvent,
   getNoteBySlug,
   getStoreMode,
   listNotes,
   saveAds,
+  saveEvent,
   updateNote,
 } from './store.js';
 
@@ -54,6 +56,26 @@ app.put('/api/ads', requireAdmin, async (req, res) => {
   } catch (err) {
     console.log(err);
     res.status(500).json({ error: 'No se pudieron guardar los avisos' });
+  }
+});
+
+app.get('/api/event', async (_req, res) => {
+  try {
+    const event = await getEvent();
+    res.json(event);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: 'No se pudo leer el evento' });
+  }
+});
+
+app.put('/api/event', requireAdmin, async (req, res) => {
+  try {
+    const event = await saveEvent(req.body || {});
+    res.json(event);
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: 'No se pudo guardar el evento' });
   }
 });
 

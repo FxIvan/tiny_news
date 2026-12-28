@@ -11,6 +11,7 @@ export const getNotePath = (slug) => `/nota/${slug}`;
 
 export const API_NOTES = '/api/notes';
 export const API_ADS = '/api/ads';
+export const API_EVENT = '/api/event';
 
 export const SIDE_LEFT = 'left';
 export const SIDE_RIGHT = 'right';

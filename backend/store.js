@@ -9,14 +9,22 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'notes.json');
 const ADS_FILE = path.join(DATA_DIR, 'ads.json');
+const EVENT_FILE = path.join(DATA_DIR, 'event.json');
 
 const useFirestore = String(process.env.USE_FIRESTORE || 'false') === 'true';
 const COLLECTION = 'notes';
 const ADS_DOC = 'megalaterals';
+const EVENT_DOC = 'event';
 
 const EMPTY_ADS = {
   leftImageUrl: '',
   rightImageUrl: '',
+};
+
+const EMPTY_EVENT = {
+  arrivedText: '',
+  countdownText: '',
+  eventDate: '',
 };
 
 let firestoreDb = null;
@@ -221,4 +229,44 @@ export const saveAds = async (payload) => {
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(ADS_FILE, JSON.stringify(ads, null, 2), 'utf8');
   return ads;
+};
+
+const normalizeEvent = (payload = {}) => ({
+  arrivedText: String(payload.arrivedText || '').trim(),
+  countdownText: String(payload.countdownText || '').trim(),
+  eventDate: String(payload.eventDate || '').trim(),
+});
+
+const readLocalEvent = async () => {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  try {
+    const raw = await fs.readFile(EVENT_FILE, 'utf8');
+    try {
+      return normalizeEvent(JSON.parse(raw));
+    } catch (err) {
+      console.log(err);
+      return { ...EMPTY_EVENT };
+    }
+  } catch (err) {
+    console.log(err);
+    return { ...EMPTY_EVENT };
+  }
+};
+
+export const getEvent = async () => {
+  if (!useFirestore) return readLocalEvent();
+  const snap = await getDb().collection('config').doc(EVENT_DOC).get();
+  if (!snap.exists) return { ...EMPTY_EVENT };
+  return normalizeEvent(snap.data());
+};
+
+export const saveEvent = async (payload) => {
+  const event = normalizeEvent(payload);
+  if (useFirestore) {
+    await getDb().collection('config').doc(EVENT_DOC).set(event);
+    return event;
+  }
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(EVENT_FILE, JSON.stringify(event, null, 2), 'utf8');
+  return event;
 };

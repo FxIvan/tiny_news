@@ -1,4 +1,4 @@
-import { API_ADS, API_NOTES } from './constants.js';
+import { API_ADS, API_EVENT, API_NOTES } from './constants.js';
 
 const HEADER_AUTH = 'Authorization';
 const HEADER_JSON = 'Content-Type';
@@ -15,6 +15,8 @@ const TEXT_NOTE_ERROR = 'Nota no encontrada';
 const TEXT_SAVE_ERROR = 'No se pudo guardar';
 const TEXT_ADS_ERROR = 'Error al cargar avisos';
 const TEXT_ADS_SAVE_ERROR = 'No se pudieron guardar los avisos';
+const TEXT_EVENT_ERROR = 'Error al cargar el evento';
+const TEXT_EVENT_SAVE_ERROR = 'No se pudo guardar el evento';
 const TEXT_DELETE_ERROR = 'No se pudo borrar';
 
 const parseJson = async (res) => {
@@ -94,6 +96,31 @@ export const saveAds = async ({ token, ads }) => {
   const data = await parseJson(res);
   if (!res.ok) {
     throw new Error(data.error || TEXT_ADS_SAVE_ERROR);
+  }
+  return data;
+};
+
+export const fetchEvent = async () => {
+  const res = await fetch(API_EVENT);
+  const data = await parseJson(res);
+  if (!res.ok) {
+    throw new Error(data.error || TEXT_EVENT_ERROR);
+  }
+  return data;
+};
+
+export const saveEvent = async ({ token, event }) => {
+  const res = await fetch(API_EVENT, {
+    method: METHOD_PUT,
+    headers: {
+      ...getAuthHeaders(token),
+      [HEADER_JSON]: TYPE_JSON,
+    },
+    body: JSON.stringify(event),
+  });
+  const data = await parseJson(res);
+  if (!res.ok) {
+    throw new Error(data.error || TEXT_EVENT_SAVE_ERROR);
   }
   return data;
 };

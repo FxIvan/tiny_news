@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import EventBanner from '../components/EventBanner.jsx';
 import PageLayout from '../components/PageLayout.jsx';
 import StoryCard from '../components/StoryCard.jsx';
 import { fetchNotes } from '../api.js';
@@ -82,9 +83,17 @@ const Home = () => {
   };
 
   const getBody = () => {
-    if (loading || error || !notes.length) return getStatus();
+    if (loading || error || !notes.length) {
+      return (
+        <>
+          <EventBanner />
+          {getStatus()}
+        </>
+      );
+    }
     return (
       <>
+        <EventBanner />
         {getThreeChain()}
         {restChains}
       </>

@@ -22,9 +22,9 @@ const Masthead = () => {
       <div className={CLASS_SITE_HEADER}>
         <div className={CLASS_NAV}>
           {getLogo()}
-          <Link to={ROUTE_ADMIN} className={CLASS_ADMIN_LINK}>
+          {/* <Link to={ROUTE_ADMIN} className={CLASS_ADMIN_LINK}>
             {TEXT_ADMIN}
-          </Link>
+          </Link> */}
         </div>
       </div>
     </header>

@@ -6,4 +6,5 @@ dist
 .DS_Store
 backend/data/notes.json
 backend/data/ads.json
+backend/data/event.json
 frontend/dist

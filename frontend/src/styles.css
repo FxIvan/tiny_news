@@ -6,6 +6,9 @@
   --gray-90: #3b3b3b;
   --gray-100: #1f1f1f;
   --headlines: #1f1f1f;
+  --bolivia-green: #007a33;
+  --bolivia-red: #d52b1e;
+  --bolivia-yellow: #f9e300;
   --orange-100: #f68e01;
   --red-100: #b10000;
   --white-100: #fff;
@@ -118,6 +121,7 @@ a {
   display: flex;
   flex-direction: column;
   width: 100%;
+  row-gap: 16px;
 }
 
 .three-elements-chain-item,
@@ -373,6 +377,36 @@ a {
   margin: 0;
 }
 
+.event-banner {
+  background: linear-gradient(
+    to bottom,
+    var(--bolivia-red) 0%,
+    var(--bolivia-red) 33.33%,
+    var(--bolivia-yellow) 33.33%,
+    var(--bolivia-yellow) 66.66%,
+    var(--bolivia-green) 66.66%,
+    var(--bolivia-green) 100%
+  );
+  border-radius: 16px;
+  margin: 0 0 24px;
+  padding: 28px 16px;
+}
+
+.event-banner-text {
+  color: var(--gray-100);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin: 0;
+  text-align: center;
+  text-shadow: 0 0 8px var(--white-100), 0 0 8px var(--white-100);
+  text-transform: uppercase;
+}
+
+.admin-event {
+  margin-top: 24px;
+}
+
 .site-footer {
   border-top: 1px solid var(--gray-40);
   margin-top: 32px;
@@ -419,6 +453,14 @@ a {
 
   .article-title {
     font-size: 42px;
+  }
+
+  .event-banner {
+    padding: 36px 24px;
+  }
+
+  .event-banner-text {
+    font-size: 36px;
   }
 
   .admin-layout {
